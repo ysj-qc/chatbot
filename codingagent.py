@@ -104,8 +104,8 @@ while True:
 
     messages.append({"role": "user", "content": user_input})
 
-    #每一次问答内的Agent循环，模型思考并行动，直到自己觉得可以停下来
     while True:
+    
         response = client.chat.completions.create(
             model="deepseek-flash",
             messages=messages,
@@ -113,11 +113,12 @@ while True:
             # 开启思考模式，让模型每一步决策前先推理
             extra_body={"reasoning_effort": "high"}
         )
+        # 注意：tool_calls请求在这里就已经出现在message数组中
         assistant_message = response.choices[0].message
 
         #不管这轮是否调用工具，assistant消息先加到上下文
         messages.append(assistant_message)
-
+        
         #assistant消息可以同时带文本和工具调用，显示一下模型本轮说的话
         if assistant_message.content:
             print(f"AI: {assistant_message.content}\n")
@@ -125,7 +126,7 @@ while True:
         #没工具调用就说明完成任务，可以退出问答循环了
         if not assistant_message.tool_calls:
             break
-        
+    
         #多个工具的请求需要依次执行
         for tool_call in assistant_message.tool_calls:
             # arguments 是 JSON 字符串，需要解析成字典
