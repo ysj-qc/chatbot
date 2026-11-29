@@ -105,7 +105,6 @@ while True:
     messages.append({"role": "user", "content": user_input})
 
     while True:
-    
         response = client.chat.completions.create(
             model="deepseek-flash",
             messages=messages,
