@@ -46,7 +46,7 @@ def build_system_prompt(retrieved_docs):
         f"参考资料：\n{context}"
     )
 
-print("请输入消息开始聊天，输入q以退出：")
+print("\t请输入消息开始聊天，输入q以退出：")
 
 while True:
     user_input = input("YOU: ")
@@ -54,7 +54,7 @@ while True:
         break
 
     retrieved = retrieve(user_input)
-    print(f"    [检索] 命中 {[d['title'] for d in retrieved]}")
+    print(f"\t[检索] 命中 {[d['title'] for d in retrieved]}")
 
     messages = [
         {"role": "system", "content": build_system_prompt(retrieved)},
