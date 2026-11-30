@@ -4,7 +4,7 @@ from chromadb.utils import embedding_functions
 from modelscope import snapshot_download
 
 if len(sys.argv) < 2:
-    print("用法：python search.py <查询语句>")
+    print("用法：python search_by_chroma.py <查询语句>")
     sys.exit(1)
 query = sys.argv[1]
 
