@@ -5,81 +5,88 @@ from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.deepseek import DeepSeekProvider
 
-# 从环境变量读取，避免把 API Key 硬编码到代码里
 API_KEY = os.environ.get("API_KEY")
 if not API_KEY:
-    raise RuntimeError("请先设置环境变量 API_KEY")
+    raise RuntimeError("Please set your API KEY First!")
 
-# 显式构造 model + provider，后续想换其他模型
-# 只需换模型名称和对应的 Provider 类即可
-model = OpenAIChatModel(
-    'deepseek-flash',
-    provider=DeepSeekProvider(api_key=API_KEY),
-)
+model = OpenAIChatModel('deepseek-falsh', provider=DeepSeekProvider(api_key=API_KEY))
 
 agent = Agent(
-    model,
-    # instructions 就是手写版里的 System Prompt，SDK 自动放到上下文开头
-    instructions="你是一个编程助手。你可以读写文件和执行命令来帮用户完成编程任务。\n"
-                 "工作流程：先理解需求，写代码，然后运行验证。如果有错误就修复并重新运行，直到确认正确。",
+    model, 
+    instructions="你是一个非常有技术的编程助手，可以读写文件和调试Bug来帮用户完成编程任务。\n"
+                "工作流程：先理解需求，写代码，然后运行验证。如果有错误就修复并重新运行，直到确认正确。",
 )
 
-# --- 工具定义 ---
+# --- 工具定义 --- 
 @agent.tool_plain
-def read_file(path: str) -> str:
-    """读取指定文件的内容。
+def read_files(path: str) -> str:
+    """
+    此工具负责读取文件内容
 
     Args:
         path: 文件路径
     """
+
     try:
         with open(path, "r", encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
-        return f"错误：文件 {path} 不存在"
+        return f"ERROR：文件{path}未找到！请检查路径"
+    
 
 @agent.tool_plain
-def write_file(path: str, content: str) -> str:
-    """将内容写入指定文件。
+def write_files(path: str, content: str) -> str:
+    """
+    此工具负责在文件内写入
 
     Args:
         path: 文件路径
-        content: 要写入的内容
+        content: 文件内容
     """
-    with open(path, "w", encoding="utf-8") as f:
+
+    with open(path, "r", encoding="utf-8") as f:
         f.write(content)
-    return f"已写入 {path}"
+
+    return f"已写入{path}"
 
 @agent.tool_plain
 def run_command(command: str) -> str:
-    """执行一条 shell 命令并返回输出。
+    """
+    执行一条shell命令并返回输出结果。
 
     Args:
-        command: 要执行的命令
+        command: 输入的shell命令
     """
+
     try:
         result = subprocess.run(
-            command, shell=True, capture_output=True, text=True, errors="replace", timeout=10
+            command,
+            shell=True,
+            text=True,
+            errors=True,
+            errors="replace",
+            timeout=10,
         )
         output = result.stdout
+
         if result.returncode != 0:
-            output += f"\n[错误] {result.stderr}"
+            output += f"\nERROR: {result.stderr}"
         return output or "(无输出)"
     except subprocess.TimeoutExpired:
-        return "[错误] 命令执行超时（10秒）"
-
-# --- 启动 Agent ---
-# message_history 跨轮次保留上下文，让 Agent 记得之前做过什么
+        return "ERROR: 命令执行已超时(10s)"
+    
 history = []
-print("编程 Agent 已启动，输入任务开始，输入 q 退出\n")
+print("Coding Agent Activated!")
 
 while True:
-    user_input = input("你: ")
-    if user_input.strip() == "q":
+    user_input = input("YOU: ")
+    if user_input.strip() == 'q':
         break
 
-    # run_sync 内部跑 Agent 循环：调模型、执行工具、把结果喂回上下文，直到模型给出最终回复
-    result = agent.run_sync(user_input, message_history=history)
-    # 把本轮新增的消息合并回历史，下一轮模型就能看到之前的所有操作
-    history = result.all_messages()
-    print(f"AI: {result.output}\n")
+    response = agent.run_sync(user_input, message_history=history)
+
+    history = response.all_messages()
+
+    print(f"AI: {response.output}\n")
+
+    
