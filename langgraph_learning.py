@@ -63,6 +63,11 @@ config = {"configurable": {"thread_id": "email-1"}}
 # 第一次调用
 result = graph.invoke({"topic": "祝团队周末愉快"}, config=config)
 print("=== 第I版草稿 ===")
+
+print(type(result))             # 看 result 的实际类型
+print(result.keys())            # 确认是字典后，看它有哪些键
+print(result["__interrupt__"])  # 看这个键对应的数据长什么样
+
 print(result["__interrupt__"][0].value["draft"])
 
 # 第二次调用
