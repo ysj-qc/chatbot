@@ -44,12 +44,15 @@ def human_review(state: State) -> dict:
 def after_human_review(state: State) -> str:
     return END if state["approved"] else "write_email"
 
+# 构建图
 builder = StateGraph(State)
 
 builder.add_node("write_email", write_email)
 builder.add_node("human_review", human_review)
+
 builder.add_edge(START, "write_email")
 builder.add_edge("write_email", "human_review")
+
 builder.add_conditional_edges("human_review", after_human_review)
 
 # InMemorySaver 保存执行进度，让 interrupt 暂停后能恢复
