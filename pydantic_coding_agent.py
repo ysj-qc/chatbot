@@ -9,7 +9,7 @@ API_KEY = os.environ.get("API_KEY")
 if not API_KEY:
     raise RuntimeError("Please set your API KEY First!")
 
-model = OpenAIChatModel('deepseek-falsh', provider=DeepSeekProvider(api_key=API_KEY))
+model = OpenAIChatModel('deepseek-flash', provider=DeepSeekProvider(api_key=API_KEY))
 
 agent = Agent(
     model, 
@@ -63,7 +63,6 @@ def run_command(command: str) -> str:
             command,
             shell=True,
             text=True,
-            errors=True,
             errors="replace",
             timeout=10,
         )
