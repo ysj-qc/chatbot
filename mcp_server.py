@@ -33,7 +33,7 @@ async def search_repo(query: str, result_max: int = 5) -> str:
     url = "https://api.github.com/search/repositories"
     params = {"q": query, "per_page": result_max, "sort": "stars"}
 
-    async with httpx.AsyncClient as client:
+    async with httpx.AsyncClient() as client:
         response = await client.get(
             url,
             headers=HEADERS,
