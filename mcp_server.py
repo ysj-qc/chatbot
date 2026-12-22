@@ -52,7 +52,7 @@ async def search_repo(query: str, result_max: int = 5) -> str:
         for repo in data["items"]:
             results.append(
             f"{repo['full_name']} (Star {repo['stargazers_count']})\n"
-            f"  {repo['description'] or '无描述'}\n"
+            f"  {repo['description'] or '无描述'}[:150]\n"
             f"  语言: {repo['language'] or '未知'}  "
             # GitHub 返回的时间格式如 "2024-01-15T08:30:00Z"，取前 10 位即日期
             f"最近更新: {repo['updated_at'][:10]}"
