@@ -20,7 +20,7 @@ HEADERS = {
 if GITHUB_TOKEN:
     HEADERS["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
-@mcp.tool
+@mcp.tool()
 async def search_repo(query: str, result_max: int = 5) -> str:
     """搜索 GitHub 仓库。
 
@@ -59,7 +59,7 @@ async def search_repo(query: str, result_max: int = 5) -> str:
         )
         return "\n\n".join(results)
     
-@mcp.tool
+@mcp.tool()
 async def get_repo_info(owner: str, repo: str) -> str:
     """获取指定 GitHub 仓库的详细信息。
 
